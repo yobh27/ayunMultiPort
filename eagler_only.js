@@ -7,9 +7,9 @@ const bufferReplace = require('buffer-replace');
 const crypto = require('crypto');
 const Jimp = require('jimp');
 
-const listenPort = 25565;
-const mcHost = "localhost";
-const mcPort = 25569;
+const listenPort = prosses.env.PORT || 25565;;
+const mcHost = "yobhbersmp.seedloaf.gg:56350";
+const mcPort = 56350;
 const serverName = "ayunMultiPort Server";
 const serverMotd = ["line1", "line2"];
 const serverMaxPlayers = 20;
