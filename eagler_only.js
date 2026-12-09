@@ -2,7 +2,7 @@ const http = require('http');
 const httpProxy = require('http-proxy');
 
 const proxy = httpProxy.createProxyServer({
-  target: 'http://seedloaf.gg',
+  target: 'http://yobhbersmp.mcsh.gg:25565',
   ws: true,
   changeOrigin: true
 });
