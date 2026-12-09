@@ -2,7 +2,7 @@ const http = require('http');
 const httpProxy = require('http-proxy');
 
 const proxy = httpProxy.createProxyServer({
-  target: 'http://yobhbersmp.mcsh.gg:25565',
+  target: 'https://51.195.190.223:11232',
   ws: true,
   changeOrigin: true
 });
