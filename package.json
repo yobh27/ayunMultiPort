@@ -1,8 +1,10 @@
 {
+  "name": "yobhbersmp-proxy",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "node eagler_only.js"
+  },
   "dependencies": {
-    "buffer-replace": "^1.0.0",
-    "jimp": "^0.16.1",
-    "mime-types": "^2.1.35",
-    "ws": "^8.5.0"
+    "http-proxy": "^1.18.1"
   }
 }
