@@ -1,4 +1,4 @@
-const Net = require('net');
+require('net');
 const { WebSocketServer, WebSocket } = require('ws');
 const fs = require("fs");
 const path = require("path");
@@ -77,65 +77,3 @@ wss.on('connection', function(ws) {
 
   ws.on('message', function(data) {
     if(msgNum==0){
-      msgNum++;
-      if(data.toString()=="Accept: MOTD"){
-        ws.send(getMotd());
-        if(iconBuff!=null)ws.send(iconBuff);
-        closeIt();
-        return;
-      }
-      if(changeProtocol)data=bufferReplace(data,Buffer.from("0245","hex"),Buffer.from("023d","hex"));
-    }else if(msgNum==1){
-      msgNum++;
-      if(removeSkin)return;//eaglercraft skin
-    }
-    writeData(data);
-  });
-
-  ws.on('close', function(){
-    closeIt();
-  });
-
-  async function writeData(chunk){
-    if(await waitForIt())client.write(chunk);
-  }
-
-  async function closeIt(){
-    if(await waitForIt())client.end();
-  }
-
-  async function waitForIt(){
-    let i=Date.now();
-    while(client==null&&(Date.now()-i<timeout/10)){
-      await new Promise(a=>setTimeout(a,10));
-    }
-
-    if(client==null){
-      if(ws.readyState==WebSocket.OPEN)ws.close();
-      return false;
-    }
-
-    return true;
-  }
-});
-
-httpsrv.listen(listenPort);
-
-function makeWsMcClient(ws,cb){
-  const client = new Net.Socket();
-  client.connect({ port: mcPort, host: mcHost }, function() {
-    cb(client);
-  });
-
-  client.on('end', function() {
-    if(ws.readyState==WebSocket.OPEN)ws.close();
-  });
-
-  client.on('data', function(chunk) {
-    if(ws.readyState==WebSocket.OPEN)ws.send(chunk);
-  });
-
-  client.on('error', function(err) {
-    //console.log(`Client Error: ${err}`);
-  });
-}
