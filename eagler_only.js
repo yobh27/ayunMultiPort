@@ -1,78 +1,25 @@
-require('net');
-const { WebSocketServer, WebSocket } = require('ws');
-const fs = require("fs");
-const path = require("path");
-const mime = require("mime-types");
-const bufferReplace = require('buffer-replace');
-const crypto = require('crypto');
-const Jimp = require('jimp');
+const http = require('http');
+const httpProxy = require('http-proxy');
 
-const listenPort = prosses.env.PORT || 25565;;
-const mcHost = "yobhbersmp.seedloaf.gg:56350";
-const mcPort = 56350;
-const serverName = "ayunMultiPort Server";
-const serverMotd = ["line1", "line2"];
-const serverMaxPlayers = 20;
-const serverOnlinePlayers = 4;
-const serverPlayers = ["Welcome to my", "ayunMultiPort-powered", "Eaglercraft server!"];
-const serverIcon = "icon.png"; // set to null for no icon. MUST be 64x64. can be a url, if you want...
-const timeout = 10000;
-const changeProtocol = true;
-const removeSkin = true;
-const prefix = "www";
-
-let iconBuff = null;
-
-if(serverIcon!=null){
-  Jimp.read(serverIcon, function (err, image) {
-    if(!err)iconBuff=Buffer.from(image.bitmap.data);
-  });
-}
-
-let files = [];
-let cache = {};
-
-function throughDirectory(directory) {
-  fs.readdirSync(directory).forEach(file => {
-    const absolute = path.join(directory, file);
-    if (fs.statSync(absolute).isDirectory()) return throughDirectory(absolute);
-    else return files.push(absolute.toString().slice(prefix.length+1).replace(/\\/g,"/"));
-  });
-}
-
-throughDirectory(prefix);
-
-const httpsrv = require("http").createServer((req,res)=>{
-  let url = req.url;
-  if (url.includes("?")) url = url.slice(0, url.indexOf("?"));
-  if(url.startsWith("/"))url=url.slice(1);
-  if(url=="")url = "index.html";
-  if(files.includes(url)){
-    res.writeHead(200,{"Content-Type":mime.contentType(url)});
-    if(!(url in cache)){
-      cache[url]=fs.readFileSync(prefix+"/"+url);
-    }
-    res.end(cache[url]);
-  }else{
-    res.writeHead(404,{"Content-Type":"text/plain"});
-    res.end("404 Not Found");
-  }
+const proxy = httpProxy.createProxyServer({
+  target: 'http://seedloaf.gg',
+  ws: true,
+  changeOrigin: true
 });
 
-const wss = new WebSocketServer({ server: httpsrv });
+proxy.on('error', (err, req, res) => {
+  if (res && !res.headersSent) res.writeHead(502).end('Proxy error');
+});
 
-const motdBase = {data:{motd:serverMotd,cache:true,max:serverMaxPlayers,players:serverPlayers,icon:serverIcon!=null,online:serverOnlinePlayers},vers:"0.2.0",name:serverName,time:0,type:"motd",brand:"Eagtek",uuid:crypto.randomUUID(),cracked:true};
-function getMotd(){
-  motdBase.time = Date.now();
-  return JSON.stringify(motdBase);
-}
+const server = http.createServer((req, res) => {
+  res.writeHead(200);
+  res.end('Yobhbersmp Eaglercraft Proxy Online');
+});
 
-wss.on('connection', function(ws) {
-  ws.on('error', function(er) {});
+server.on('upgrade', (req, socket, head) => {
+  proxy.ws(req, socket, head);
+});
 
-  let client = null;
-  makeWsMcClient(ws,c=>client=c);
-
-  let msgNum = 0;
-
-  ws.on('message', function(data) {
+server.listen(process.env.PORT || 8080, () => {
+  console.log('Proxy listening on port', process.env.PORT || 8080);
+});
