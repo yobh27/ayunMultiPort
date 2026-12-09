@@ -76,4 +76,3 @@ wss.on('connection', function(ws) {
   let msgNum = 0;
 
   ws.on('message', function(data) {
-    if(msgNum==0){
